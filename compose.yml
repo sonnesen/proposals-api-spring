@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: theSecretPassword
+      POSTGRES_DB: proposalsdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - proposalsdb-data:/var/lib/postgresql/data
+    networks:
+      - fiap-net-sb
+    healthcheck:
+      # Test is the command to run to check the health of the container
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      # The interval is the time between checks
+      interval: 10s
+      # The timeout is the time to wait before considering the check failed
+      timeout: 5s
+      # The retries is the number of attempts before considering the container unhealthy
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: ./Dockerfile.jvm
+    ports:
+      - "8080:8080"
+    environment:
+      DB_USER: dbuser
+      DB_PASSWORD: theSecretPassword
+      DB_URL: jdbc:postgresql://db:5432/proposalsdb
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fiap-net-sb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  proposalsdb-data:
+
+networks:
+  fiap-net-sb:

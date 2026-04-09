@@ -1,0 +1,26 @@
+# Stage 1: Build the application using Maven
+FROM registry.access.redhat.com/ubi9/openjdk-21:1.23 AS build
+USER 0
+RUN microdnf install -y gzip && microdnf clean all
+RUN mkdir -p /maven/.m2
+COPY settings.xml /maven/.m2/settings.xml
+WORKDIR /build
+COPY mvnw .
+COPY .mvn .mvn
+COPY pom.xml .
+COPY src ./src
+RUN ./mvnw -s /maven/.m2/settings.xml clean package -U -DskipTests
+
+# Stage 2: Create the final image using Red Hat UBI with OpenJDK 21
+FROM registry.access.redhat.com/ubi9/openjdk-21:1.23
+ENV LANGUAGE='en_US:en'
+WORKDIR /work/
+RUN chown 185 /work \
+    && chmod "g+rwX" /work \
+    && chown 185:root /work
+COPY --from=build --chown=185 /build/target/proposals-api*.jar /work/proposals-api.jar
+EXPOSE 8080
+USER 185
+ENV JAVA_OPTS_APPEND="-Dserver.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+ENV JAVA_APP_JAR="/work/proposals-api.jar"
+ENTRYPOINT [ "/opt/jboss/container/java/run/run-java.sh" ]
