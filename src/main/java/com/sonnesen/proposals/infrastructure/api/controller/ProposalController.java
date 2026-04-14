@@ -1,11 +1,13 @@
 package com.sonnesen.proposals.infrastructure.api.controller;
 
-import java.net.URI;
 import java.util.Objects;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import com.sonnesen.proposals.application.proposal.shared.pagination.Page;
+import com.sonnesen.proposals.application.proposal.shared.pagination.Pagination;
 import com.sonnesen.proposals.application.proposal.usecase.approve.ApproveProposalUseCase;
 import com.sonnesen.proposals.application.proposal.usecase.cancel.CancelProposalUseCase;
 import com.sonnesen.proposals.application.proposal.usecase.create.CreateProposalUseCase;
@@ -16,8 +18,6 @@ import com.sonnesen.proposals.application.proposal.usecase.list.ListProposalsUse
 import com.sonnesen.proposals.application.proposal.usecase.reject.RejectProposalUseCase;
 import com.sonnesen.proposals.application.proposal.usecase.update.UpdateProposalUseCase;
 import com.sonnesen.proposals.application.proposal.usecase.update.UpdateProposalUseCaseInput;
-import com.sonnesen.proposals.domain.pagination.Page;
-import com.sonnesen.proposals.domain.pagination.Pagination;
 import com.sonnesen.proposals.infrastructure.api.ProposalApi;
 import com.sonnesen.proposals.infrastructure.proposal.model.CreateProposalRequest;
 import com.sonnesen.proposals.infrastructure.proposal.model.ProposalResponse;
@@ -34,20 +34,27 @@ public class ProposalController implements ProposalApi {
     private final RejectProposalUseCase rejectProposalUseCase;
     private final CancelProposalUseCase cancelProposalUseCase;
 
-    public ProposalController(CreateProposalUseCase createProposalUseCase,
-            UpdateProposalUseCase updateProposalUseCase,
-            GetProposalByIdUseCase getProposalByIdUseCase,
-            ListProposalsUseCase listProposalsUseCase,
-            ApproveProposalUseCase approveProposalUseCase,
-            RejectProposalUseCase rejectProposalUseCase,
-            CancelProposalUseCase cancelProposalUseCase) {
-        this.createProposalUseCase = Objects.requireNonNull(createProposalUseCase);
-        this.updateProposalUseCase = Objects.requireNonNull(updateProposalUseCase);
-        this.getProposalByIdUseCase = Objects.requireNonNull(getProposalByIdUseCase);
-        this.listProposalsUseCase = Objects.requireNonNull(listProposalsUseCase);
-        this.approveProposalUseCase = Objects.requireNonNull(approveProposalUseCase);
-        this.rejectProposalUseCase = Objects.requireNonNull(rejectProposalUseCase);
-        this.cancelProposalUseCase = Objects.requireNonNull(cancelProposalUseCase);
+    public ProposalController(final CreateProposalUseCase createProposalUseCase,
+            final UpdateProposalUseCase updateProposalUseCase,
+            final GetProposalByIdUseCase getProposalByIdUseCase,
+            final ListProposalsUseCase listProposalsUseCase,
+            final ApproveProposalUseCase approveProposalUseCase,
+            final RejectProposalUseCase rejectProposalUseCase,
+            final CancelProposalUseCase cancelProposalUseCase) {
+        this.createProposalUseCase = Objects.requireNonNull(createProposalUseCase,
+                "createProposalUseCase must not be null");
+        this.updateProposalUseCase = Objects.requireNonNull(updateProposalUseCase,
+                "updateProposalUseCase must not be null");
+        this.getProposalByIdUseCase = Objects.requireNonNull(getProposalByIdUseCase,
+                "getProposalByIdUseCase must not be null");
+        this.listProposalsUseCase = Objects.requireNonNull(listProposalsUseCase,
+                "listProposalsUseCase must not be null");
+        this.approveProposalUseCase = Objects.requireNonNull(approveProposalUseCase,
+                "approveProposalUseCase must not be null");
+        this.rejectProposalUseCase = Objects.requireNonNull(rejectProposalUseCase,
+                "rejectProposalUseCase must not be null");
+        this.cancelProposalUseCase = Objects.requireNonNull(cancelProposalUseCase,
+                "cancelProposalUseCase must not be null");
     }
 
     @Override
@@ -55,7 +62,10 @@ public class ProposalController implements ProposalApi {
         final var input = CreateProposalUseCaseInput.with(request.customerName(), request.amount(),
                 request.termInMonths());
         final var output = createProposalUseCase.execute(input);
-        return ResponseEntity.created(URI.create("/proposals/" + output.proposalId()))
+        final var location = UriComponentsBuilder.fromPath("/proposals/{id}")
+                .buildAndExpand(output.proposalId())
+                .toUri();
+        return ResponseEntity.created(location)
                 .body(ProposalApiPresenter.present(output.proposalId(), output.customerName(),
                         output.termInMonths(), output.amount(), output.status(), output.createdAt(),
                         output.updatedAt()));

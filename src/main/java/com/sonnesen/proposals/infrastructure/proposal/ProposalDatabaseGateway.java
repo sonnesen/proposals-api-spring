@@ -7,33 +7,35 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import com.sonnesen.proposals.application.proposal.gateway.ProposalGateway;
-import com.sonnesen.proposals.domain.pagination.Page;
-import com.sonnesen.proposals.domain.pagination.Pagination;
+import com.sonnesen.proposals.application.proposal.shared.pagination.Page;
+import com.sonnesen.proposals.application.proposal.shared.pagination.Pagination;
 import com.sonnesen.proposals.domain.proposal.Proposal;
 import com.sonnesen.proposals.infrastructure.proposal.persistence.ProposalJpaEntity;
 import com.sonnesen.proposals.infrastructure.proposal.persistence.ProposalRepository;
 
 @Component
 public class ProposalDatabaseGateway implements ProposalGateway {
+
     private final ProposalRepository proposalRepository;
 
-    public ProposalDatabaseGateway(ProposalRepository proposalRepository) {
-        Objects.requireNonNull(proposalRepository);
-        this.proposalRepository = proposalRepository;
+    public ProposalDatabaseGateway(final ProposalRepository proposalRepository) {
+        this.proposalRepository = Objects.requireNonNull(proposalRepository, "proposalRepository must not be null");
     }
 
     @Override
-    public Proposal create(Proposal newProposal) {
+    public Proposal create(final Proposal newProposal) {
         return save(newProposal);
     }
 
     @Override
-    public Optional<Proposal> getById(Long id) {
-        return proposalRepository.findById(id).map(ProposalJpaEntity::toDomain);
+    public Optional<Proposal> getById(final Long proposalId) {
+        Objects.requireNonNull(proposalId, "proposalId must not be null");
+        return proposalRepository.findById(proposalId).map(ProposalJpaEntity::toDomain);
     }
 
     @Override
-    public Pagination<Proposal> list(Page page) {
+    public Pagination<Proposal> list(final Page page) {
+        Objects.requireNonNull(page, "page must not be null");
         final var pageRequest = PageRequest.of(page.currentPage(), page.perPage());
         final var proposalsPage = proposalRepository.findAll(pageRequest);
         return new Pagination<>(
@@ -45,12 +47,15 @@ public class ProposalDatabaseGateway implements ProposalGateway {
     }
 
     @Override
-    public Proposal update(Proposal proposal) {
+    public Proposal update(final Proposal proposal) {
         return save(proposal);
     }
 
-    private Proposal save(Proposal proposal) {
-        return proposalRepository.save(ProposalJpaEntity.from(proposal)).toDomain();
+    private Proposal save(final Proposal proposal) {
+        Objects.requireNonNull(proposal, "proposal must not be null");
+        final var proposalEntity = Objects.requireNonNull(ProposalJpaEntity.from(proposal),
+                "proposalEntity must not be null");
+        return proposalRepository.save(proposalEntity).toDomain();
     }
 
 }

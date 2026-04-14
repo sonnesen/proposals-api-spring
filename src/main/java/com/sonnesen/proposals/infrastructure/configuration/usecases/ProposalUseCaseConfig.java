@@ -23,11 +23,11 @@ import com.sonnesen.proposals.application.proposal.usecase.update.UpdateProposal
 
 @Configuration
 public class ProposalUseCaseConfig {
+
     private final ProposalGateway proposalGateway;
 
-    public ProposalUseCaseConfig(ProposalGateway proposalGateway) {
-        Objects.requireNonNull(proposalGateway);
-        this.proposalGateway = proposalGateway;
+    public ProposalUseCaseConfig(final ProposalGateway proposalGateway) {
+        this.proposalGateway = Objects.requireNonNull(proposalGateway, "proposalGateway must not be null");
     }
 
     @Bean

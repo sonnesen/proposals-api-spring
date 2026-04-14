@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.sonnesen.proposals.domain.pagination.Pagination;
+import com.sonnesen.proposals.application.proposal.shared.pagination.Pagination;
 import com.sonnesen.proposals.infrastructure.proposal.model.CreateProposalRequest;
 import com.sonnesen.proposals.infrastructure.proposal.model.ProposalResponse;
 import com.sonnesen.proposals.infrastructure.proposal.model.UpdateProposalRequest;
